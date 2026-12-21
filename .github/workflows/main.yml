@@ -1,0 +1,46 @@
+
+name: Construire Football Pro APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '**.zip'
+      - '.github/workflows/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le projet
+        uses: actions/checkout@v4
+
+      - name: Installer Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Installer Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Installer Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Décompresser le projet
+        run: |
+          unzip -o FootballProCarriere_Projet_Android.zip -d projet
+
+      - name: Construire l'APK
+        run: |
+          cd projet/FootballProCarriere_Android
+          gradle assembleDebug
+
+      - name: Récupérer l'APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Football-Pro-Carriere-APK
+          path: projet/FootballProCarriere_Android/app/build/outputs/apk/debug/app-debug.apk
